@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101322">
-<title>ANIMOTION AI STUDIO</title>
+<title>ANIMOTION AI STUDIO V3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101322;color:#fff;font-family:Arial,sans-serif}
@@ -23,9 +23,10 @@ button{border:0;border-radius:9px;padding:13px 17px;margin:8px 5px 5px 0;backgro
 .danger{background:#963e50}
 .item{background:#29334f;padding:13px;border-radius:10px;margin-top:10px;overflow-wrap:anywhere}
 .item p{line-height:1.5}
-img.preview{max-width:100%;max-height:250px;display:block;margin-top:10px;border-radius:10px}
+img.preview{max-width:100%;max-height:400px;display:block;margin-top:10px;border-radius:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 footer{text-align:center;padding:25px;color:#8995b5;font-size:12px}
+button:disabled{opacity:.5}
 @media(max-width:550px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -60,6 +61,15 @@ footer{text-align:center;padding:25px;color:#8995b5;font-size:12px}
 <textarea id="appearance" placeholder="Describe the character carefully..."></textarea>
 <button onclick="saveCharacter()">Save Character</button>
 <div id="characterOutput"></div>
+
+<hr style="border-color:#394563;margin:22px 0">
+
+<h3 style="color:#aabaff">🎨 Generate Character Image</h3>
+<p class="muted">Create an AI image from your character description.</p>
+<button id="generateImageButton" onclick="generateCharacterImage()">Generate Character Image</button>
+<p id="generatedImageStatus" class="muted">Your generated character image will appear here.</p>
+<img id="generatedImage" class="preview" hidden>
+<button id="downloadImageButton" class="secondary" onclick="downloadCharacterImage()" hidden>Download Character Image</button>
 </section>
 
 <section class="panel">
@@ -126,28 +136,37 @@ footer{text-align:center;padding:25px;color:#8995b5;font-size:12px}
 </section>
 
 <section class="panel">
-<h2>🚀 7. Future AI Connections</h2>
-<div class="item">AI Story Generation — prepared for integration</div>
-<div class="item">AI Character Image Generation — prepared for integration</div>
-<div class="item">Text-to-Video and Image-to-Video — prepared for integration</div>
-<div class="item">AI Voice and Music — prepared for integration</div>
-<div class="item">Timeline Editing and MP4 Export — prepared for integration</div>
-<p class="muted">These AI services are not connected yet. Actual generation requires an AI model or provider. This application does not pretend that prompts are generated images or videos.</p>
+<h2>🚀 7. AI Connections</h2>
+<div class="item">AI Character Image Generation — connected to Pollinations Classic API</div>
+<div class="item">AI Story Generation — prompt preparation only</div>
+<div class="item">Text-to-Video and Image-to-Video — not connected</div>
+<div class="item">AI Voice and Music — not connected</div>
+<div class="item">Timeline Editing and MP4 Export — not connected</div>
+<p class="muted">Image generation depends on the external service and its availability and usage limits. This application does not yet generate videos or export movies.</p>
 </section>
 
 </main>
-<footer>ANIMOTION AI STUDIO V2 · Create your own cinematic world.</footer>
+<footer>ANIMOTION AI STUDIO V3 · Create your own cinematic world.</footer>
 
 <script>
 let scenes=[];
+let generatedImageUrl='';
 
-function val(id){return document.getElementById(id).value.trim()}
-function setStatus(t){document.getElementById('status').textContent=t}
+function val(id){
+return document.getElementById(id).value.trim();
+}
+
+function setStatus(t){
+document.getElementById('status').textContent=t;
+}
 
 function saveProject(){
 const data={
-title:val('title'),story:val('story'),language:val('language'),
-character:val('character'),appearance:val('appearance'),
+title:val('title'),
+story:val('story'),
+language:val('language'),
+character:val('character'),
+appearance:val('appearance'),
 scenes:scenes
 };
 localStorage.setItem('animotionProject',JSON.stringify(data));
@@ -171,6 +190,83 @@ document.getElementById('characterOutput').append(div);
 saveProject();
 }
 
+async function generateCharacterImage(){
+const character=val('character');
+const appearance=val('appearance');
+
+if(!character||!appearance){
+alert('Enter character name and appearance first.');
+return;
+}
+
+const button=document.getElementById('generateImageButton');
+const status=document.getElementById('generatedImageStatus');
+const img=document.getElementById('generatedImage');
+const downloadButton=document.getElementById('downloadImageButton');
+
+button.disabled=true;
+button.textContent='Generating image...';
+status.textContent='Connecting to AI image service. Please wait...';
+img.hidden=true;
+downloadButton.hidden=true;
+
+const prompt=
+'High quality cinematic 3D animated movie character design, full body character portrait. Character name: '+
+character+'. Appearance: '+appearance+
+'. African fantasy adventure animation, detailed face, expressive eyes, detailed clothing, professional character concept art, beautiful cinematic lighting, clean simple background, consistent character design.';
+
+const url='https://image.pollinations.ai/prompt/'+
+encodeURIComponent(prompt)+
+'?width=768&height=768&nologo=true&seed='+Date.now();
+
+generatedImageUrl=url;
+
+img.onload=function(){
+status.textContent='Image generated successfully! You can download it below.';
+img.hidden=false;
+downloadButton.hidden=false;
+button.disabled=false;
+button.textContent='Generate Another Image';
+};
+
+img.onerror=function(){
+status.textContent='Image generation failed. The service may be busy or unavailable. Please try again later.';
+img.hidden=true;
+button.disabled=false;
+button.textContent='Try Generate Image Again';
+};
+
+img.src=url;
+}
+
+async function downloadCharacterImage(){
+if(!generatedImageUrl){
+alert('Generate an image first.');
+return;
+}
+
+const status=document.getElementById('generatedImageStatus');
+
+try{
+status.textContent='Preparing image download...';
+const response=await fetch(generatedImageUrl);
+if(!response.ok)throw new Error('Image download failed');
+const blob=await response.blob();
+const objectUrl=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=objectUrl;
+a.download='ANIMOTION-character.png';
+document.body.appendChild(a);
+a.click();
+a.remove();
+URL.revokeObjectURL(objectUrl);
+status.textContent='Image download started.';
+}catch(error){
+window.open(generatedImageUrl,'_blank');
+status.textContent='Image opened in a new tab. You can save it from there.';
+}
+}
+
 function addScene(){
 if(!val('sceneText')){
 alert('Write a scene description first.');
@@ -191,6 +287,7 @@ const box=document.getElementById('scenes');
 const select=document.getElementById('promptScene');
 box.innerHTML='';
 select.innerHTML='';
+
 scenes.forEach((s,i)=>{
 const div=document.createElement('div');
 div.className='item';
@@ -203,9 +300,14 @@ small.textContent='Camera: '+s.camera;
 const del=document.createElement('button');
 del.className='danger';
 del.textContent='Delete Scene';
-del.onclick=()=>{scenes.splice(i,1);renderScenes();saveProject()};
+del.onclick=()=>{
+scenes.splice(i,1);
+renderScenes();
+saveProject();
+};
 div.append(heading,p,small,document.createElement('br'),del);
 box.append(div);
+
 const option=document.createElement('option');
 option.value=i;
 option.textContent='Scene '+(i+1);
@@ -227,14 +329,19 @@ output.textContent='Write a complete cinematic '+val('language')+
 }
 
 function buildPrompts(){
-if(!scenes.length){alert('Add a scene first.');return;}
+if(!scenes.length){
+alert('Add a scene first.');
+return;
+}
 const s=scenes[Number(val('promptScene'))];
 const character=val('character');
 const appearance=val('appearance');
+
 if(!character||!appearance){
 alert('Save your character details first.');
 return;
 }
+
 document.getElementById('imagePrompt').value=
 'Create a cinematic high-quality film still. Character: '+character+
 '. Character appearance: '+appearance+
@@ -253,7 +360,10 @@ document.getElementById('videoPrompt').value=
 
 function copyText(id){
 const el=document.getElementById(id);
-if(!el.value){alert('There is no prompt to copy.');return;}
+if(!el.value){
+alert('There is no prompt to copy.');
+return;
+}
 if(navigator.clipboard){
 navigator.clipboard.writeText(el.value).then(()=>alert('Prompt copied.'));
 }else{
@@ -277,7 +387,10 @@ reader.readAsDataURL(file);
 
 function downloadProject(){
 const data=localStorage.getItem('animotionProject');
-if(!data){alert('Save your project first.');return;}
+if(!data){
+alert('Save your project first.');
+return;
+}
 const blob=new Blob([data],{type:'application/json'});
 const url=URL.createObjectURL(blob);
 const a=document.createElement('a');
@@ -289,7 +402,9 @@ URL.revokeObjectURL(url);
 
 function loadProject(){
 const raw=localStorage.getItem('animotionProject');
-if(!raw){alert('No saved project found in this browser.');return;}
+if(!raw)return;
+
+try{
 const d=JSON.parse(raw);
 document.getElementById('title').value=d.title||'';
 document.getElementById('story').value=d.story||'';
@@ -299,6 +414,9 @@ document.getElementById('appearance').value=d.appearance||'';
 scenes=d.scenes||[];
 renderScenes();
 setStatus('Your saved project has been restored.');
+}catch(error){
+setStatus('Could not restore the saved project.');
+}
 }
 
 loadProject();
