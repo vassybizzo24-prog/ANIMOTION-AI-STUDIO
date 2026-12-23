@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101322">
+<title>ANIMOTION AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101322;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#191e32;border-bottom:1px solid #303750}
+header h1{font-size:22px;margin:0;color:#8b9cff}
+header p{font-size:12px;color:#aab1c8}
+main{padding:18px;max-width:850px;margin:auto}
+h2{font-size:20px}
+.panel{background:#1b2238;padding:17px;border-radius:14px;margin:16px 0}
+label{display:block;margin:12px 0 7px;color:#c5cbea}
+input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #46516e;background:#11182b;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+button{padding:13px 17px;border:0;border-radius:9px;background:#6578ff;color:white;font-weight:bold;margin-top:12px;cursor:pointer}
+button.secondary{background:#303a59}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.scene{background:#252e49;padding:13px;border-radius:10px;margin-top:10px}
+.scene small{color:#aeb8d7}
+.note{color:#abb5d0;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:25px;color:#8993b2;font-size:12px}
+@media(max-width:500px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 ANIMOTION AI STUDIO</h1>
+<p>Your personal animation and filmmaking workspace</p>
+</header>
+<main>
+<section class="panel">
+<h2>✨ Story Creator</h2>
+<label>Movie or story title</label>
+<input id="title" placeholder="Enter your story title">
+<label>Describe your story</label>
+<textarea id="story" placeholder="Describe the story you want to create..."></textarea>
+<label>Language</label>
+<select id="language">
+<option>English</option>
+<option>Kiswahili</option>
+</select>
+<button onclick="createStory()">Create Story Outline</button>
+<div id="storyResult"></div>
+</section>
+
+<section class="panel">
+<h2>🎭 Character Studio</h2>
+<label>Character name</label>
+<input id="character" placeholder="Character name">
+<label>Character appearance and clothing</label>
+<textarea id="appearance" placeholder="Describe the character's appearance..."></textarea>
+<button onclick="saveCharacter()">Save Character</button>
+<div id="characterResult"></div>
+</section>
+
+<section class="panel">
+<h2>🎞️ Scene Studio</h2>
+<label>Scene description</label>
+<textarea id="sceneText" placeholder="Describe what happens in this scene..."></textarea>
+<label>Scene duration</label>
+<select id="duration">
+<option>15 seconds</option>
+<option>30 seconds</option>
+<option>60 seconds</option>
+<option>120 seconds</option>
+</select>
+<button onclick="addScene()">Add Scene</button>
+<div id="scenes"></div>
+</section>
+
+<section class="panel">
+<h2>🎨 Media Workshop</h2>
+<p class="note">Prepare your images, video clips and audio files for your movie.</p>
+<label>Upload image</label>
+<input type="file" accept="image/*">
+<label>Upload video</label>
+<input type="file" accept="video/*">
+<label>Upload audio or music</label>
+<input type="file" accept="audio/*">
+</section>
+
+<section class="panel">
+<h2>🎬 Movie Export</h2>
+<p class="note">Your future editing workspace will combine scenes, images, video and sound into a complete movie.</p>
+<button class="secondary" onclick="alert('Video editing and MP4 export will be connected in the next development stage.')">Open Movie Editor</button>
+</section>
+</main>
+<footer>ANIMOTION AI STUDIO · Your creativity, your stories.</footer>
+<script>
+function createStory(){
+let t=document.getElementById('title').value;
+let s=document.getElementById('story').value;
+if(!t||!s){alert('Enter a title and story description first.');return;}
+document.getElementById('storyResult').innerHTML=
+'<div class="scene"><b>'+escapeHTML(t)+'</b><p>'+escapeHTML(s)+'</p><small>Story saved in this workspace. AI story generation will be connected later.</small></div>';
+}
+function saveCharacter(){
+let n=document.getElementById('character').value;
+let a=document.getElementById('appearance').value;
+if(!n||!a){alert('Enter character name and appearance.');return;}
+document.getElementById('characterResult').innerHTML=
+'<div class="scene"><b>'+escapeHTML(n)+'</b><p>'+escapeHTML(a)+'</p><small>Character profile created.</small></div>';
+}
+function addScene(){
+let s=document.getElementById('sceneText').value;
+let d=document.getElementById('duration').value;
+if(!s){alert('Describe your scene first.');return;}
+let box=document.createElement('div');
+box.className='scene';
+let heading=document.createElement('b');
+heading.textContent='Scene '+(document.getElementById('scenes').children.length+1);
+let desc=document.createElement('p');
+desc.textContent=s;
+let time=document.createElement('small');
+time.textContent='Duration: '+d;
+box.append(heading,desc,time);
+document.getElementById('scenes').appendChild(box);
+document.getElementById('sceneText').value='';
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
